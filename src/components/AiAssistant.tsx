@@ -1,10 +1,57 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Skull, Send, ShieldAlert, Zap, CodeXml, Terminal, Copy, Check, ChevronRight, RefreshCw, Cpu } from 'lucide-react';
+import { Skull, Send, ShieldAlert, Zap, CodeXml, Terminal, Copy, Check, ChevronRight, RefreshCw, Cpu, Key } from 'lucide-react';
 import { CODE_TEMPLATES } from '../data';
-import { ChatMessage, CodeTemplate } from '../types';
+import { ChatMessage, CodeTemplate, AiModel } from '../types';
 
-export default function AiAssistant() {
+interface AiAssistantProps {
+  customApiKey: string;
+  customChatGptKey: string;
+  customDeepSeekKey: string;
+  activeModel: AiModel;
+  isHindiMode: boolean;
+  onUpdateConfig?: (
+    geminiKey: string,
+    chatGptKey: string,
+    deepSeekKey: string,
+    activeModel: AiModel,
+    hindiMode: boolean
+  ) => void;
+}
+
+export default function AiAssistant({ 
+  customApiKey, 
+  customChatGptKey, 
+  customDeepSeekKey, 
+  activeModel, 
+  isHindiMode, 
+  onUpdateConfig 
+}: AiAssistantProps) {
+  const [localApiKey, setLocalApiKey] = useState(customApiKey || '');
+  const [localChatGptKey, setLocalChatGptKey] = useState(customChatGptKey || '');
+  const [localDeepSeekKey, setLocalDeepSeekKey] = useState(customDeepSeekKey || '');
+  const [localActiveModel, setLocalActiveModel] = useState<AiModel>(activeModel || 'gemini');
+  const [localHindi, setLocalHindi] = useState(isHindiMode || false);
+
+  useEffect(() => {
+    setLocalApiKey(customApiKey || '');
+  }, [customApiKey]);
+
+  useEffect(() => {
+    setLocalChatGptKey(customChatGptKey || '');
+  }, [customChatGptKey]);
+
+  useEffect(() => {
+    setLocalDeepSeekKey(customDeepSeekKey || '');
+  }, [customDeepSeekKey]);
+
+  useEffect(() => {
+    setLocalActiveModel(activeModel || 'gemini');
+  }, [activeModel]);
+
+  useEffect(() => {
+    setLocalHindi(isHindiMode || false);
+  }, [isHindiMode]);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome',
@@ -59,7 +106,12 @@ export default function AiAssistant() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           prompt: promptToSend,
-          systemInstruction: activeSystemInstruction
+          systemInstruction: activeSystemInstruction,
+          customApiKey,
+          customChatGptKey,
+          customDeepSeekKey,
+          activeModel,
+          isHindiMode
         })
       });
 
@@ -188,6 +240,141 @@ export default function AiAssistant() {
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
           <span className="text-xs text-emerald-400 font-mono">DIRECT INTEGRATION ACTIVE</span>
+        </div>
+      </div>
+
+      {/* Embedded Multi-AI Agent Configuration Panel */}
+      <div className="p-4 bg-slate-950/40 border-b border-emerald-500/10 flex flex-col gap-3 font-mono text-xxxs select-none selection:bg-emerald-500/20">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-800/40">
+          <span className="text-[10px] text-slate-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+            <Key className="w-3.5 h-3.5 text-emerald-400" />
+            SELECT ACTIVE REAL-TIME AGENT & API CONFIGS
+          </span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
+              localActiveModel === 'gemini' 
+                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' 
+                : localActiveModel === 'chatgpt'
+                ? 'bg-blue-500/15 text-blue-300 border border-blue-500/30'
+                : 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+            }`}>
+              ACTIVE: {localActiveModel.toUpperCase()}
+            </span>
+            <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
+              (localActiveModel === 'gemini' && customApiKey) || 
+              (localActiveModel === 'chatgpt' && customChatGptKey) ||
+              (localActiveModel === 'deepseek' && customDeepSeekKey)
+                ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20' 
+                : 'bg-red-500/10 text-rose-300 border border-red-500/20 font-extrabold animate-pulse'
+            }`}>
+              {(localActiveModel === 'gemini' && customApiKey) || 
+              (localActiveModel === 'chatgpt' && customChatGptKey) ||
+              (localActiveModel === 'deepseek' && customDeepSeekKey)
+                ? 'KEY DETECTED & ACTIVE' 
+                : 'NO KEY SET - CONFIG REQUIRED'}
+            </span>
+          </div>
+        </div>
+
+        {/* Model Tabs Selection */}
+        <div className="grid grid-cols-3 gap-2 bg-slate-950/80 p-1 border border-slate-900 rounded-lg">
+          {(['gemini', 'chatgpt', 'deepseek'] as const).map((m) => (
+            <button
+              key={m}
+              onClick={() => {
+                setLocalActiveModel(m);
+                // Auto trigger apply when toggling model so user gets instant change feedback
+                if (onUpdateConfig) {
+                  onUpdateConfig(localApiKey, localChatGptKey, localDeepSeekKey, m, localHindi);
+                }
+              }}
+              className={`py-2 px-2 rounded-md font-mono text-[9px] font-black tracking-wider transition-all duration-200 uppercase flex items-center justify-center gap-1 border ${
+                localActiveModel === m
+                  ? m === 'gemini'
+                    ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300 font-extrabold'
+                    : m === 'chatgpt'
+                    ? 'bg-blue-500/10 border-blue-500/40 text-blue-300 font-extrabold'
+                    : 'bg-cyan-500/10 border-cyan-500/40 text-cyan-300 font-extrabold'
+                  : 'bg-transparent border-transparent text-slate-500 hover:text-slate-300 hover:bg-slate-900/50'
+              }`}
+            >
+              <Cpu className={`w-3 h-3 ${localActiveModel === m ? 'animate-pulse' : ''}`} />
+              {m === 'gemini' ? 'Google Gemini' : m === 'chatgpt' ? 'ChatGPT (GPT-4o)' : 'DeepSeek AI'}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+          <div className="flex flex-col gap-1 lg:col-span-8">
+            <span className="text-[8px] text-slate-500 uppercase font-bold">
+              PASTE YOUR {localActiveModel.toUpperCase()} API TOKEN:
+            </span>
+            <div className="flex gap-2">
+              <input
+                type="password"
+                value={
+                  localActiveModel === 'gemini' 
+                    ? localApiKey 
+                    : localActiveModel === 'chatgpt'
+                    ? localChatGptKey 
+                    : localDeepSeekKey
+                }
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (localActiveModel === 'gemini') {
+                    setLocalApiKey(val);
+                  } else if (localActiveModel === 'chatgpt') {
+                    setLocalChatGptKey(val);
+                  } else {
+                    setLocalDeepSeekKey(val);
+                  }
+                }}
+                placeholder={
+                  localActiveModel === 'gemini'
+                    ? "Paste Google Gemini key starting with AIzaSy..."
+                    : localActiveModel === 'chatgpt'
+                    ? "Paste OpenAI ChatGPT key starting with sk-..."
+                    : "Paste DeepSeek API key starting with sk-..."
+                }
+                className="flex-1 px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xxs text-emerald-300 focus:outline-none focus:border-emerald-500/30 focus:ring-1 focus:ring-emerald-500/10 placeholder-slate-800 font-mono"
+              />
+              <button
+                onClick={() => {
+                  if (onUpdateConfig) {
+                    onUpdateConfig(localApiKey, localChatGptKey, localDeepSeekKey, localActiveModel, localHindi);
+                  }
+                }}
+                className={`px-4 py-2 text-slate-950 text-xxs font-black tracking-wider rounded-lg transition duration-200 uppercase whitespace-nowrap ${
+                  localActiveModel === 'gemini'
+                    ? 'bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600'
+                    : localActiveModel === 'chatgpt'
+                    ? 'bg-blue-500 hover:bg-blue-400 active:bg-blue-600'
+                    : 'bg-cyan-500 hover:bg-cyan-400 active:bg-cyan-600'
+                }`}
+              >
+                APPLY AGENT
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between p-2 bg-slate-950/60 border border-slate-800 rounded-lg h-[38px] lg:col-span-4">
+            <span className="text-[9px] text-slate-300 font-bold select-none uppercase">Hinglish parser:</span>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={localHindi}
+                onChange={(e) => {
+                  const val = e.target.checked;
+                  setLocalHindi(val);
+                  if (onUpdateConfig) {
+                    onUpdateConfig(localApiKey, localChatGptKey, localDeepSeekKey, localActiveModel, val);
+                  }
+                }}
+                className="rounded border-slate-800 bg-slate-950 text-emerald-500 focus:ring-emerald-500 w-4 h-4 cursor-pointer"
+              />
+              <span className="text-[9px] font-black tracking-wider text-emerald-400 font-bold">ENG-HIN ENABLED</span>
+            </label>
+          </div>
         </div>
       </div>
 

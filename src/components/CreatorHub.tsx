@@ -2,7 +2,11 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Skull, Send, Chrome, Terminal, Shield, Cpu, ExternalLink, HelpCircle, ArrowRight, Zap } from 'lucide-react';
 
-export default function CreatorHub() {
+interface CreatorHubProps {
+  onForceUnlock?: () => void;
+}
+
+export default function CreatorHub({ onForceUnlock }: CreatorHubProps) {
   const [terminalCmd, setTerminalCmd] = useState('');
   const [terminalLog, setTerminalLog] = useState<string[]>([
     'SYSTEM SYSTEM INITIALIZED ON HOST FOR DEV ENGINE',
@@ -18,7 +22,7 @@ export default function CreatorHub() {
     let response = '';
     switch (cmd) {
       case 'help':
-        response = 'PERMITTED CONSOLE LIST:\n  - help: Shows list of active flags\n  - whoami: Active shell identity\n  - status: Core security check\n  - ping: Run diagnostic signal response\n  - telegram: Show the links directly';
+        response = 'PERMITTED CONSOLE LIST:\n  - help: Shows list of active flags\n  - whoami: Active shell identity\n  - status: Core security check\n  - ping: Run diagnostic signal response\n  - telegram: Show the links directly\n  - unlock: Force premium bypass unseal';
         break;
       case 'whoami':
         response = 'Current User: REHAN_BHAI@DEVSTATION_ROOT\nAccess Tier: Level-13 CyberSec Specialist';
@@ -31,6 +35,14 @@ export default function CreatorHub() {
         break;
       case 'telegram':
         response = 'CREATOR DEVELOPER REGISTRY:\n  - TELEGRAM: @CHAT_VIP123\n  - CHANNEL: https://t.me/+0LNMXAsx_ac4OWE1\nJoin us on deep science modules.';
+        break;
+      case 'unlock':
+        if (onForceUnlock) {
+          onForceUnlock();
+          response = 'UNLOCKED_BYPASS_SUCCESSFULLY: Software has been fully unlocked. Welcome to elite clearance level.';
+        } else {
+          response = 'Bypass unseal function is already engaged.';
+        }
         break;
       default:
         response = `bash: command not found: "${cmd}". Input 'help' to review guidelines.`;
