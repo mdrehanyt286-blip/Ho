@@ -8,12 +8,14 @@ interface AiAssistantProps {
   customApiKey: string;
   customChatGptKey: string;
   customDeepSeekKey: string;
+  customDevinKey: string;
   activeModel: AiModel;
   isHindiMode: boolean;
   onUpdateConfig?: (
     geminiKey: string,
     chatGptKey: string,
     deepSeekKey: string,
+    devinKey: string,
     activeModel: AiModel,
     hindiMode: boolean
   ) => void;
@@ -23,6 +25,7 @@ export default function AiAssistant({
   customApiKey, 
   customChatGptKey, 
   customDeepSeekKey, 
+  customDevinKey,
   activeModel, 
   isHindiMode, 
   onUpdateConfig 
@@ -30,6 +33,7 @@ export default function AiAssistant({
   const [localApiKey, setLocalApiKey] = useState(customApiKey || '');
   const [localChatGptKey, setLocalChatGptKey] = useState(customChatGptKey || '');
   const [localDeepSeekKey, setLocalDeepSeekKey] = useState(customDeepSeekKey || '');
+  const [localDevinKey, setLocalDevinKey] = useState(customDevinKey || '');
   const [localActiveModel, setLocalActiveModel] = useState<AiModel>(activeModel || 'gemini');
   const [localHindi, setLocalHindi] = useState(isHindiMode || false);
 
@@ -44,6 +48,10 @@ export default function AiAssistant({
   useEffect(() => {
     setLocalDeepSeekKey(customDeepSeekKey || '');
   }, [customDeepSeekKey]);
+
+  useEffect(() => {
+    setLocalDevinKey(customDevinKey || '');
+  }, [customDevinKey]);
 
   useEffect(() => {
     setLocalActiveModel(activeModel || 'gemini');
@@ -110,6 +118,7 @@ export default function AiAssistant({
           customApiKey,
           customChatGptKey,
           customDeepSeekKey,
+          customDevinKey,
           activeModel,
           isHindiMode
         })
@@ -256,20 +265,24 @@ export default function AiAssistant({
                 ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' 
                 : localActiveModel === 'chatgpt'
                 ? 'bg-blue-500/15 text-blue-300 border border-blue-500/30'
-                : 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+                : localActiveModel === 'deepseek'
+                ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+                : 'bg-purple-500/15 text-purple-300 border border-purple-500/35'
             }`}>
               ACTIVE: {localActiveModel.toUpperCase()}
             </span>
             <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
               (localActiveModel === 'gemini' && customApiKey) || 
               (localActiveModel === 'chatgpt' && customChatGptKey) ||
-              (localActiveModel === 'deepseek' && customDeepSeekKey)
+              (localActiveModel === 'deepseek' && customDeepSeekKey) ||
+              (localActiveModel === 'devin' && customDevinKey)
                 ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20' 
                 : 'bg-red-500/10 text-rose-300 border border-red-500/20 font-extrabold animate-pulse'
             }`}>
               {(localActiveModel === 'gemini' && customApiKey) || 
               (localActiveModel === 'chatgpt' && customChatGptKey) ||
-              (localActiveModel === 'deepseek' && customDeepSeekKey)
+              (localActiveModel === 'deepseek' && customDeepSeekKey) ||
+              (localActiveModel === 'devin' && customDevinKey)
                 ? 'KEY DETECTED & ACTIVE' 
                 : 'NO KEY SET - CONFIG REQUIRED'}
             </span>
@@ -277,15 +290,15 @@ export default function AiAssistant({
         </div>
 
         {/* Model Tabs Selection */}
-        <div className="grid grid-cols-3 gap-2 bg-slate-950/80 p-1 border border-slate-900 rounded-lg">
-          {(['gemini', 'chatgpt', 'deepseek'] as const).map((m) => (
+        <div className="grid grid-cols-4 gap-2 bg-slate-950/80 p-1 border border-slate-900 rounded-lg">
+          {(['gemini', 'chatgpt', 'deepseek', 'devin'] as const).map((m) => (
             <button
               key={m}
               onClick={() => {
                 setLocalActiveModel(m);
                 // Auto trigger apply when toggling model so user gets instant change feedback
                 if (onUpdateConfig) {
-                  onUpdateConfig(localApiKey, localChatGptKey, localDeepSeekKey, m, localHindi);
+                  onUpdateConfig(localApiKey, localChatGptKey, localDeepSeekKey, localDevinKey, m, localHindi);
                 }
               }}
               className={`py-2 px-2 rounded-md font-mono text-[9px] font-black tracking-wider transition-all duration-200 uppercase flex items-center justify-center gap-1 border ${
@@ -294,12 +307,14 @@ export default function AiAssistant({
                     ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300 font-extrabold'
                     : m === 'chatgpt'
                     ? 'bg-blue-500/10 border-blue-500/40 text-blue-300 font-extrabold'
-                    : 'bg-cyan-500/10 border-cyan-500/40 text-cyan-300 font-extrabold'
+                    : m === 'deepseek'
+                    ? 'bg-cyan-500/10 border-cyan-500/40 text-cyan-300 font-extrabold'
+                    : 'bg-purple-500/10 border-purple-500/40 text-purple-300 font-extrabold'
                   : 'bg-transparent border-transparent text-slate-500 hover:text-slate-300 hover:bg-slate-900/50'
               }`}
             >
               <Cpu className={`w-3 h-3 ${localActiveModel === m ? 'animate-pulse' : ''}`} />
-              {m === 'gemini' ? 'Google Gemini' : m === 'chatgpt' ? 'ChatGPT (GPT-4o)' : 'DeepSeek AI'}
+              {m === 'gemini' ? 'Gemini' : m === 'chatgpt' ? 'ChatGPT' : m === 'deepseek' ? 'DeepSeek' : 'Devin AI'}
             </button>
           ))}
         </div>
@@ -317,7 +332,9 @@ export default function AiAssistant({
                     ? localApiKey 
                     : localActiveModel === 'chatgpt'
                     ? localChatGptKey 
-                    : localDeepSeekKey
+                    : localActiveModel === 'deepseek'
+                    ? localDeepSeekKey
+                    : localDevinKey
                 }
                 onChange={(e) => {
                   const val = e.target.value;
@@ -325,8 +342,10 @@ export default function AiAssistant({
                     setLocalApiKey(val);
                   } else if (localActiveModel === 'chatgpt') {
                     setLocalChatGptKey(val);
-                  } else {
+                  } else if (localActiveModel === 'deepseek') {
                     setLocalDeepSeekKey(val);
+                  } else {
+                    setLocalDevinKey(val);
                   }
                 }}
                 placeholder={
@@ -334,14 +353,16 @@ export default function AiAssistant({
                     ? "Paste Google Gemini key starting with AIzaSy..."
                     : localActiveModel === 'chatgpt'
                     ? "Paste OpenAI ChatGPT key starting with sk-..."
-                    : "Paste DeepSeek API key starting with sk-..."
+                    : localActiveModel === 'deepseek'
+                    ? "Paste DeepSeek API key starting with sk-..."
+                    : "Paste Devin API key starting with devin-..."
                 }
                 className="flex-1 px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xxs text-emerald-300 focus:outline-none focus:border-emerald-500/30 focus:ring-1 focus:ring-emerald-500/10 placeholder-slate-800 font-mono"
               />
               <button
                 onClick={() => {
                   if (onUpdateConfig) {
-                    onUpdateConfig(localApiKey, localChatGptKey, localDeepSeekKey, localActiveModel, localHindi);
+                    onUpdateConfig(localApiKey, localChatGptKey, localDeepSeekKey, localDevinKey, localActiveModel, localHindi);
                   }
                 }}
                 className={`px-4 py-2 text-slate-950 text-xxs font-black tracking-wider rounded-lg transition duration-200 uppercase whitespace-nowrap ${
@@ -349,7 +370,9 @@ export default function AiAssistant({
                     ? 'bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600'
                     : localActiveModel === 'chatgpt'
                     ? 'bg-blue-500 hover:bg-blue-400 active:bg-blue-600'
-                    : 'bg-cyan-500 hover:bg-cyan-400 active:bg-cyan-600'
+                    : localActiveModel === 'deepseek'
+                    ? 'bg-cyan-500 hover:bg-cyan-400 active:bg-cyan-600'
+                    : 'bg-purple-500 hover:bg-purple-400 active:bg-purple-650'
                 }`}
               >
                 APPLY AGENT
@@ -367,7 +390,7 @@ export default function AiAssistant({
                   const val = e.target.checked;
                   setLocalHindi(val);
                   if (onUpdateConfig) {
-                    onUpdateConfig(localApiKey, localChatGptKey, localDeepSeekKey, localActiveModel, val);
+                    onUpdateConfig(localApiKey, localChatGptKey, localDeepSeekKey, localDevinKey, localActiveModel, val);
                   }
                 }}
                 className="rounded border-slate-800 bg-slate-950 text-emerald-500 focus:ring-emerald-500 w-4 h-4 cursor-pointer"

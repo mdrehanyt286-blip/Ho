@@ -34,6 +34,7 @@ export default function App() {
   const [customApiKey, setCustomApiKey] = useState<string>(() => localStorage.getItem('custom_gemini_api_key') || '');
   const [customChatGptKey, setCustomChatGptKey] = useState<string>(() => localStorage.getItem('custom_chatgpt_api_key') || '');
   const [customDeepSeekKey, setCustomDeepSeekKey] = useState<string>(() => localStorage.getItem('custom_deepseek_api_key') || '');
+  const [customDevinKey, setCustomDevinKey] = useState<string>(() => localStorage.getItem('custom_devin_api_key') || '');
   const [activeModel, setActiveModel] = useState<AiModel>(() => (localStorage.getItem('active_ai_model') as AiModel) || 'gemini');
   const [isHindiMode, setIsHindiMode] = useState<boolean>(() => localStorage.getItem('is_hindi_mode') === 'true');
   const [showSettings, setShowSettings] = useState<boolean>(false);
@@ -71,17 +72,20 @@ export default function App() {
     newApiKey: string,
     newChatGptKey: string,
     newDeepSeekKey: string,
+    newDevinKey: string,
     newActiveModel: AiModel,
     hindiToggle: boolean
   ) => {
     localStorage.setItem('custom_gemini_api_key', newApiKey.trim());
     localStorage.setItem('custom_chatgpt_api_key', newChatGptKey.trim());
     localStorage.setItem('custom_deepseek_api_key', newDeepSeekKey.trim());
+    localStorage.setItem('custom_devin_api_key', newDevinKey.trim());
     localStorage.setItem('active_ai_model', newActiveModel);
     localStorage.setItem('is_hindi_mode', hindiToggle ? 'true' : 'false');
     setCustomApiKey(newApiKey.trim());
     setCustomChatGptKey(newChatGptKey.trim());
     setCustomDeepSeekKey(newDeepSeekKey.trim());
+    setCustomDevinKey(newDevinKey.trim());
     setActiveModel(newActiveModel);
     setIsHindiMode(hindiToggle);
     setShowSettings(false);
@@ -103,6 +107,7 @@ export default function App() {
             customApiKey={customApiKey} 
             customChatGptKey={customChatGptKey} 
             customDeepSeekKey={customDeepSeekKey} 
+            customDevinKey={customDevinKey} 
             activeModel={activeModel} 
             isHindiMode={isHindiMode} 
             onUpdateConfig={handleSaveConfig} 
@@ -131,6 +136,7 @@ export default function App() {
             customApiKey={customApiKey} 
             customChatGptKey={customChatGptKey} 
             customDeepSeekKey={customDeepSeekKey} 
+            customDevinKey={customDevinKey} 
             activeModel={activeModel} 
             isHindiMode={isHindiMode} 
             onUpdateConfig={handleSaveConfig} 
@@ -283,7 +289,7 @@ export default function App() {
                     />
                   </div>
 
-                  <div className="flex flex-col gap-1 md:col-span-2">
+                  <div className="flex flex-col gap-1">
                     <span className="text-[8px] text-slate-500 font-bold">DEEPSEEK API TOKEN:</span>
                     <input
                       type="password"
@@ -293,20 +299,37 @@ export default function App() {
                       className="w-full px-3 py-1.5 bg-slate-950 border border-slate-800 rounded text-xxs focus:outline-none focus:border-cyan-500/30 text-cyan-300 font-mono"
                     />
                   </div>
+
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[8px] text-slate-500 font-bold">COGNITION DEVIN API TOKEN:</span>
+                    <input
+                      type="password"
+                      value={customDevinKey}
+                      onChange={(e) => setCustomDevinKey(e.target.value)}
+                      placeholder="devin-..."
+                      className="w-full px-3 py-1.5 bg-slate-950 border border-slate-800 rounded text-xxs focus:outline-none focus:border-purple-500/30 text-purple-300 font-mono"
+                    />
+                  </div>
                 </div>
 
                 <div className="flex flex-col gap-1 mt-1">
                   <span className="text-[8px] text-slate-500 font-bold">GLOBAL ASSISTANT AGENT DEFAULT:</span>
                   <div className="flex gap-1">
-                    {(['gemini', 'chatgpt', 'deepseek'] as const).map((m) => (
+                    {(['gemini', 'chatgpt', 'deepseek', 'devin'] as const).map((m) => (
                       <button
                         key={m}
                         type="button"
                         onClick={() => setActiveModel(m)}
                         className={`text-xxs px-2.5 py-1.5 rounded border uppercase font-bold flex-1 ${
                           activeModel === m
-                            ? 'bg-emerald-500/10 border-emerald-500/50 text-emerald-300'
-                            : 'bg-slate-950 border-slate-850 text-slate-555 text-slate-500'
+                            ? m === 'gemini'
+                              ? 'bg-emerald-500/10 border-emerald-500/50 text-emerald-300'
+                              : m === 'chatgpt'
+                              ? 'bg-blue-500/10 border-blue-500/50 text-blue-300'
+                              : m === 'deepseek'
+                              ? 'bg-cyan-500/10 border-cyan-500/50 text-cyan-300'
+                              : 'bg-purple-500/10 border-purple-500/50 text-purple-300'
+                            : 'bg-slate-950 border-slate-850 text-slate-500'
                         }`}
                       >
                         {m}
@@ -356,7 +379,7 @@ export default function App() {
             <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-800/40 text-xxs">
               <span className="text-slate-500">💡 Changes take effect immediately on current terminal pipelines.</span>
               <button
-                onClick={() => handleSaveConfig(customApiKey, customChatGptKey, customDeepSeekKey, activeModel, isHindiMode)}
+                onClick={() => handleSaveConfig(customApiKey, customChatGptKey, customDeepSeekKey, customDevinKey, activeModel, isHindiMode)}
                 className="px-4 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded text-xxs transition duration-200"
               >
                 APPLY CONFIGURATION

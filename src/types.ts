@@ -1,6 +1,6 @@
 export type ActiveTab = 'ai-assistant' | 'sandbox' | 'encoder' | 'regex' | 'json-jwt' | 'creator-hub' | 'cpp-lens';
 
-export type AiModel = 'gemini' | 'chatgpt' | 'deepseek';
+export type AiModel = 'gemini' | 'chatgpt' | 'deepseek' | 'devin';
 
 export interface CodeTemplate {
   id: string;
