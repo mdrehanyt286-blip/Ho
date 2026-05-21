@@ -1,0 +1,8 @@
+{
+  "name": "REHAN_BHAI Coder DevStation",
+  "description": "An advanced AI-powered coder dashboard, terminal, regex sandbox, and developer utilities branded by REHAN_BHAI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
